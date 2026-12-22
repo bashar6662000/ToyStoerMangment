@@ -1,0 +1,6 @@
+{
+  "name": "Toy Store Manager",
+  "description": "نظام متكامل لإدارة محل ألعاب الأطفال، المخزون، الدفعات، المبيعات (POS)، توزيع الأرباح بين الشركاء، الحسابات المالية وتقارير PDF العربية.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

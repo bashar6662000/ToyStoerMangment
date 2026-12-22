@@ -1,0 +1,374 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private authenticated user profile with username, RBAC role, and partner mapping.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["admin", "partner", "employee"] },
+        "partnerKey": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "active": { "type": "boolean" },
+        "isPrimaryAdmin": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "partnerKey", "active", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Trusted lookup document granting full manager permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "BootstrapLock": {
+      "title": "Bootstrap Lock",
+      "description": "One-time immutable lock created when the primary admin account is first activated.",
+      "type": "object",
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["initialized", "createdAt"]
+    },
+    "StoreSettings": {
+      "title": "Store Settings",
+      "description": "Singleton store settings including active owner-based profit-sharing percentages.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 8 },
+        "currencySymbol": { "type": "string", "minLength": 1, "maxLength": 8 },
+        "defaultMinStock": { "type": "number" },
+        "reportScheduleTime": { "type": "string", "maxLength": 16 },
+        "invoicePrefix": { "type": "string", "maxLength": 16 },
+        "invoiceFooter": { "type": "string", "maxLength": 300 },
+        "notificationsEnabled": { "type": "boolean" },
+        "activeProfitRuleId": { "type": "string", "maxLength": 64 },
+        "profitRates": { "type": "object" },
+        "raghedOwnerRates": { "type": "object" },
+        "profitRuleHistory": { "type": "array" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeName", "currency", "currencySymbol", "defaultMinStock", "profitRates", "activeProfitRuleId", "updatedBy", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Toy store product category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdBy", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Toy catalog product owned by Bashar or Raghed.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "imageUrl": { "type": "string", "maxLength": 120000 },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "barcode": { "type": "string", "maxLength": 80 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 600 },
+        "defaultBuyPrice": { "type": "number" },
+        "defaultSellPrice": { "type": "number" },
+        "currentStock": { "type": "number" },
+        "minStock": { "type": "number" },
+        "ownerPartnerKey": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sku", "categoryId", "defaultBuyPrice", "defaultSellPrice", "currentStock", "minStock", "ownerPartnerKey", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ProductBatch": {
+      "title": "Product Batch",
+      "description": "Inventory lot tracking exact unit purchase cost and remaining quantity.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchCode": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "unitCost": { "type": "number" },
+        "initialQty": { "type": "number" },
+        "remainingQty": { "type": "number" },
+        "ownerPartnerKey": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "supplierNote": { "type": "string", "maxLength": 240 },
+        "receivedAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["productId", "batchCode", "unitCost", "initialQty", "remainingQty", "ownerPartnerKey", "receivedAt", "createdBy"]
+    },
+    "Sale": {
+      "title": "Sale Invoice",
+      "description": "Immutable POS invoice header with profit distribution snapshot.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sellerUid": { "type": "string", "maxLength": 128 },
+        "sellerName": { "type": "string", "maxLength": 80 },
+        "sellerPartnerKey": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "subtotal": { "type": "number" },
+        "discountTotal": { "type": "number" },
+        "netTotal": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "grossProfit": { "type": "number" },
+        "basharShare": { "type": "number" },
+        "abuAssemProductShare": { "type": "number" },
+        "storeShare": { "type": "number" },
+        "abuAssemTotalShare": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "card", "other"] },
+        "paymentStatus": { "type": "string", "enum": ["paid", "partial", "unpaid"] },
+        "status": { "type": "string", "enum": ["completed", "partially_returned", "returned", "cancelled"] },
+        "itemCount": { "type": "number" },
+        "profitRuleSnapshot": { "type": "object" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "sellerUid", "sellerName", "sellerPartnerKey", "subtotal", "discountTotal", "netTotal", "totalCost", "grossProfit", "basharShare", "abuAssemProductShare", "storeShare", "abuAssemTotalShare", "paidAmount", "remainingAmount", "paymentMethod", "paymentStatus", "status", "itemCount", "profitRuleSnapshot", "dateKey", "createdAt", "updatedAt"]
+    },
+    "SaleItem": {
+      "title": "Sale Line Item",
+      "description": "Immutable invoice line linking exact batch cost, seller, product owner, and profit share snapshot.",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "batchCode": { "type": "string", "maxLength": 60 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "sku": { "type": "string", "maxLength": 60 },
+        "ownerPartnerKey": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "sellerPartnerKey": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "sellerUid": { "type": "string", "maxLength": 128 },
+        "quantity": { "type": "number" },
+        "returnedQuantity": { "type": "number" },
+        "unitSellPrice": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "lineCost": { "type": "number" },
+        "lineProfit": { "type": "number" },
+        "basharShare": { "type": "number" },
+        "abuAssemProductShare": { "type": "number" },
+        "storeShare": { "type": "number" },
+        "abuAssemTotalShare": { "type": "number" },
+        "profitRuleSnapshot": { "type": "object" },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleId", "invoiceNumber", "productId", "batchId", "productName", "ownerPartnerKey", "sellerPartnerKey", "sellerUid", "quantity", "returnedQuantity", "unitSellPrice", "unitCost", "discountAmount", "lineTotal", "lineCost", "lineProfit", "basharShare", "abuAssemProductShare", "storeShare", "abuAssemTotalShare", "profitRuleSnapshot", "dateKey", "createdAt"]
+    },
+    "SalesReturn": {
+      "title": "Sales Return",
+      "description": "Immutable return/reversal record tied to original sale item.",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "saleItemId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "batchId": { "type": "string", "maxLength": 128 },
+        "ownerPartnerKey": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "quantityReturned": { "type": "number" },
+        "restock": { "type": "boolean" },
+        "refundAmount": { "type": "number" },
+        "costReversed": { "type": "number" },
+        "profitReversed": { "type": "number" },
+        "basharShareReversed": { "type": "number" },
+        "abuAssemProductShareReversed": { "type": "number" },
+        "storeShareReversed": { "type": "number" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "processedBy": { "type": "string", "maxLength": 128 },
+        "processedByName": { "type": "string", "maxLength": 80 },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleId", "saleItemId", "productId", "batchId", "ownerPartnerKey", "quantityReturned", "restock", "refundAmount", "costReversed", "profitReversed", "basharShareReversed", "abuAssemProductShareReversed", "storeShareReversed", "reason", "processedBy", "processedByName", "dateKey", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Store operating or partner-borne expense.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["operations", "shipping", "maintenance", "other"] },
+        "amount": { "type": "number" },
+        "borneBy": { "type": "string", "enum": ["store", "bashar", "abu_assem", "shared"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "expenseDate": { "type": "string", "maxLength": 16 },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "amount", "borneBy", "expenseDate", "recordedBy", "recordedByName", "createdAt"]
+    },
+    "Settlement": {
+      "title": "Settlement",
+      "description": "Financial payment, payout, withdrawal, or account adjustment.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["payment_from_bashar", "payment_from_abu_assem", "payout_dues", "profit_withdrawal", "refund", "adjustment"] },
+        "partnerKey": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "direction": { "type": "string", "enum": ["in_to_store", "out_to_partner"] },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["cash", "card", "bank", "other"] },
+        "referenceNo": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["approved", "pending", "cancelled"] },
+        "settlementDate": { "type": "string", "maxLength": 16 },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "partnerKey", "direction", "amount", "method", "status", "settlementDate", "recordedBy", "recordedByName", "createdAt"]
+    },
+    "ProfitDistribution": {
+      "title": "Profit Distribution",
+      "description": "Historical snapshot of profit shares for each sale or reversal.",
+      "type": "object",
+      "properties": {
+        "saleId": { "type": "string", "maxLength": 128 },
+        "saleItemId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "productOwner": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "sellerPartnerKey": { "type": "string", "enum": ["bashar", "abu_assem"] },
+        "grossProfit": { "type": "number" },
+        "basharShare": { "type": "number" },
+        "abuAssemProductShare": { "type": "number" },
+        "storeShare": { "type": "number" },
+        "abuAssemTotalShare": { "type": "number" },
+        "ruleVersionId": { "type": "string", "maxLength": 64 },
+        "rates": { "type": "object" },
+        "status": { "type": "string", "enum": ["active", "reversed"] },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saleId", "saleItemId", "productOwner", "sellerPartnerKey", "grossProfit", "basharShare", "abuAssemProductShare", "storeShare", "abuAssemTotalShare", "ruleVersionId", "rates", "status", "dateKey", "createdAt"]
+    },
+    "FinancialLedgerEntry": {
+      "title": "Financial Ledger Entry",
+      "description": "Append-only ledger record documenting every monetary movement.",
+      "type": "object",
+      "properties": {
+        "entryType": { "type": "string", "enum": ["sale", "return", "expense", "settlement", "adjustment", "cancellation"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "referenceNumber": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "partnerKey": { "type": "string", "enum": ["bashar", "abu_assem", "store"] },
+        "debit": { "type": "number" },
+        "credit": { "type": "number" },
+        "netEffect": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "recordedByName": { "type": "string", "maxLength": 80 },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryType", "referenceId", "description", "partnerKey", "debit", "credit", "netEffect", "currency", "recordedBy", "recordedByName", "dateKey", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "Notification",
+      "description": "In-app alert for sales, low stock, batches, returns, price changes, and settlements.",
+      "type": "object",
+      "properties": {
+        "targetPartnerKey": { "type": "string", "enum": ["bashar", "abu_assem", "all"] },
+        "type": { "type": "string", "enum": ["sale", "low_stock", "out_of_stock", "batch_added", "return", "price_change", "settlement", "dues"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "readBy": { "type": "array" },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetPartnerKey", "type", "title", "body", "readBy", "createdBy", "createdAt"]
+    },
+    "DailyReport": {
+      "title": "Daily / Periodic Report Snapshot",
+      "description": "Immutable historical report snapshot preserved for PDF generation and archive.",
+      "type": "object",
+      "properties": {
+        "reportType": { "type": "string", "enum": ["daily", "weekly", "monthly", "yearly", "custom"] },
+        "periodKey": { "type": "string", "maxLength": 40 },
+        "startDate": { "type": "string", "maxLength": 16 },
+        "endDate": { "type": "string", "maxLength": 16 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "currencySymbol": { "type": "string", "maxLength": 8 },
+        "storeName": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "object" },
+        "basharSummary": { "type": "object" },
+        "abuAssemSummary": { "type": "object" },
+        "itemsSnapshot": { "type": "array" },
+        "storagePath": { "type": "string", "maxLength": 300 },
+        "generatedBy": { "type": "string", "maxLength": 128 },
+        "generatedByName": { "type": "string", "maxLength": 80 },
+        "isAutoScheduled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportType", "periodKey", "startDate", "endDate", "currency", "storeName", "summary", "basharSummary", "abuAssemSummary", "generatedBy", "generatedByName", "isAutoScheduled", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "Audit Log",
+      "description": "Immutable record of system changes and financial actions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 80 },
+        "actorRole": { "type": "string", "maxLength": 24 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "entityType": { "type": "string", "maxLength": 40 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "beforeData": { "type": "object" },
+        "afterData": { "type": "object" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "actorRole", "action", "entityType", "entityId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profiles with private PII and RBAC roles." },
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Trusted admin role lookup records." },
+    "/admins_bootstrap/{lockId}": { "schema": { "$ref": "#/entities/BootstrapLock" }, "description": "Single immutable lock document preventing re-bootstrapping the primary admin." },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/StoreSettings" }, "description": "Store settings singleton document (store)." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Product categories." },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Toy products catalog." },
+    "/productBatches/{batchId}": { "schema": { "$ref": "#/entities/ProductBatch" }, "description": "Inventory batches/lots with exact purchase cost." },
+    "/sales/{saleId}": { "schema": { "$ref": "#/entities/Sale" }, "description": "POS sale invoices." },
+    "/saleItems/{itemId}": { "schema": { "$ref": "#/entities/SaleItem" }, "description": "Sale invoice line items with cost & profit snapshot." },
+    "/returns/{returnId}": { "schema": { "$ref": "#/entities/SalesReturn" }, "description": "Sales return reversals." },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Store and partner expenses." },
+    "/settlements/{settlementId}": { "schema": { "$ref": "#/entities/Settlement" }, "description": "Financial settlements and payouts." },
+    "/profitDistributions/{distId}": { "schema": { "$ref": "#/entities/ProfitDistribution" }, "description": "Profit share ledger per sale item." },
+    "/financialLedger/{entryId}": { "schema": { "$ref": "#/entities/FinancialLedgerEntry" }, "description": "Append-only financial ledger." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "In-app notifications." },
+    "/dailyReports/{reportId}": { "schema": { "$ref": "#/entities/DailyReport" }, "description": "Immutable daily/periodic report snapshots." },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable system audit log." }
+  }
+}
